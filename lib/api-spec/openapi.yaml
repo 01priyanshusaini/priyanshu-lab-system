@@ -3,20 +3,27 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Pathology Lab Management System API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
-    description: Health operations
+  - name: auth
+  - name: dashboard
+  - name: patients
+  - name: tests
+  - name: visits
+  - name: bills
+  - name: reports
+  - name: settings
+  - name: backup
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +31,520 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Admin login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginBody"
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginResponse"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/me:
+    get:
+      operationId: getCurrentUser
+      tags: [auth]
+      summary: Get current authenticated user
+      responses:
+        "200":
+          description: User info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CurrentUser"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /dashboard/stats:
+    get:
+      operationId: getDashboardStats
+      tags: [dashboard]
+      summary: Dashboard summary stats
+      responses:
+        "200":
+          description: Stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /dashboard/recent-activity:
+    get:
+      operationId: getRecentActivity
+      tags: [dashboard]
+      summary: Recent activity feed
+      responses:
+        "200":
+          description: Activity feed
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityItem"
+
+  /dashboard/revenue-chart:
+    get:
+      operationId: getRevenueChart
+      tags: [dashboard]
+      summary: Revenue chart data (last 14 days)
+      responses:
+        "200":
+          description: Chart data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RevenuePoint"
+
+  /patients:
+    get:
+      operationId: listPatients
+      tags: [patients]
+      summary: List patients
+      parameters:
+        - in: query
+          name: search
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Patients
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Patient"
+    post:
+      operationId: createPatient
+      tags: [patients]
+      summary: Create patient
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PatientInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Patient"
+
+  /patients/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getPatient
+      tags: [patients]
+      summary: Get patient
+      responses:
+        "200":
+          description: Patient
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PatientWithVisits"
+    put:
+      operationId: updatePatient
+      tags: [patients]
+      summary: Update patient
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PatientInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Patient"
+    delete:
+      operationId: deletePatient
+      tags: [patients]
+      summary: Delete patient
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /tests:
+    get:
+      operationId: listTests
+      tags: [tests]
+      summary: List tests
+      parameters:
+        - in: query
+          name: search
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Tests
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LabTest"
+    post:
+      operationId: createTest
+      tags: [tests]
+      summary: Create test
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LabTestInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LabTest"
+
+  /tests/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getTest
+      tags: [tests]
+      responses:
+        "200":
+          description: Test
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LabTest"
+    put:
+      operationId: updateTest
+      tags: [tests]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LabTestInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LabTest"
+    delete:
+      operationId: deleteTest
+      tags: [tests]
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /visits:
+    get:
+      operationId: listVisits
+      tags: [visits]
+      parameters:
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [pending, completed, all]
+      responses:
+        "200":
+          description: Visits
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/VisitSummary"
+    post:
+      operationId: createVisit
+      tags: [visits]
+      summary: Create a visit (assigns tests to patient and creates bill + reports)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateVisitBody"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Visit"
+
+  /visits/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getVisit
+      tags: [visits]
+      responses:
+        "200":
+          description: Visit
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Visit"
+    delete:
+      operationId: deleteVisit
+      tags: [visits]
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /bills:
+    get:
+      operationId: listBills
+      tags: [bills]
+      parameters:
+        - in: query
+          name: paymentStatus
+          schema:
+            type: string
+            enum: [paid, partial, unpaid, all]
+      responses:
+        "200":
+          description: Bills
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BillSummary"
+
+  /bills/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getBill
+      tags: [bills]
+      responses:
+        "200":
+          description: Bill
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Bill"
+
+  /bills/{id}/payment:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: updatePayment
+      tags: [bills]
+      summary: Update payment for a bill
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PaymentUpdateBody"
+      responses:
+        "200":
+          description: Updated bill
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Bill"
+
+  /reports:
+    get:
+      operationId: listReports
+      tags: [reports]
+      parameters:
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [pending, completed, all]
+      responses:
+        "200":
+          description: Reports
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ReportSummary"
+
+  /reports/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getReport
+      tags: [reports]
+      responses:
+        "200":
+          description: Report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReportDetail"
+    put:
+      operationId: updateReport
+      tags: [reports]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReportUpdateBody"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReportDetail"
+
+  /settings:
+    get:
+      operationId: getSettings
+      tags: [settings]
+      responses:
+        "200":
+          description: Settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Settings"
+    put:
+      operationId: updateSettings
+      tags: [settings]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SettingsInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Settings"
+
+  /backup/export:
+    get:
+      operationId: exportBackup
+      tags: [backup]
+      summary: Export full database snapshot as JSON
+      responses:
+        "200":
+          description: Backup snapshot
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BackupSnapshot"
+
+  /backup/import:
+    post:
+      operationId: importBackup
+      tags: [backup]
+      summary: Import a backup snapshot, replacing all data
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BackupSnapshot"
+      responses:
+        "200":
+          description: Imported
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /backup/reset:
+    post:
+      operationId: resetDatabase
+      tags: [backup]
+      summary: Delete all data
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResetBody"
+      responses:
+        "200":
+          description: Reset complete
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +552,613 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+      required: [success]
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required: [error]
+
+    LoginBody:
+      type: object
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+      required: [username, password]
+
+    LoginResponse:
+      type: object
+      properties:
+        token:
+          type: string
+        user:
+          $ref: "#/components/schemas/CurrentUser"
+      required: [token, user]
+
+    CurrentUser:
+      type: object
+      properties:
+        username:
+          type: string
+        role:
+          type: string
+      required: [username, role]
+
+    DashboardStats:
+      type: object
+      properties:
+        totalPatients:
+          type: integer
+        todaysCollection:
+          type: number
+        pendingDues:
+          type: number
+        pendingReports:
+          type: integer
+        completedReports:
+          type: integer
+        todaysVisits:
+          type: integer
+        totalRevenue:
+          type: number
+        totalTests:
+          type: integer
+      required:
+        - totalPatients
+        - todaysCollection
+        - pendingDues
+        - pendingReports
+        - completedReports
+        - todaysVisits
+        - totalRevenue
+        - totalTests
+
+    ActivityItem:
+      type: object
+      properties:
+        id:
+          type: string
+        kind:
+          type: string
+          enum: [patient_created, visit_created, payment_received, report_completed]
+        title:
+          type: string
+        subtitle:
+          type: string
+        amount:
+          type: number
+        timestamp:
+          type: string
+      required: [id, kind, title, subtitle, timestamp]
+
+    RevenuePoint:
+      type: object
+      properties:
+        date:
+          type: string
+        revenue:
+          type: number
+        visits:
+          type: integer
+      required: [date, revenue, visits]
+
+    Patient:
+      type: object
+      properties:
+        id:
+          type: string
+        patientCode:
+          type: string
+        name:
+          type: string
+        age:
+          type: integer
+        gender:
+          type: string
+          enum: [male, female, other]
+        phone:
+          type: string
+        email:
+          type: string
+        address:
+          type: string
+        referredBy:
+          type: string
+        createdAt:
+          type: string
+      required: [id, patientCode, name, age, gender, phone, createdAt]
+
+    PatientInput:
+      type: object
+      properties:
+        name:
+          type: string
+        age:
+          type: integer
+        gender:
+          type: string
+          enum: [male, female, other]
+        phone:
+          type: string
+        email:
+          type: string
+        address:
+          type: string
+        referredBy:
+          type: string
+      required: [name, age, gender, phone]
+
+    PatientWithVisits:
+      allOf:
+        - $ref: "#/components/schemas/Patient"
+        - type: object
+          properties:
+            visits:
+              type: array
+              items:
+                $ref: "#/components/schemas/VisitSummary"
+          required: [visits]
+
+    TestParameter:
+      type: object
+      properties:
+        name:
+          type: string
+        unit:
+          type: string
+        referenceRange:
+          type: string
+      required: [name, unit, referenceRange]
+
+    LabTest:
+      type: object
+      properties:
+        id:
+          type: string
+        code:
+          type: string
+        name:
+          type: string
+        category:
+          type: string
+        price:
+          type: number
+        sampleType:
+          type: string
+        parameters:
+          type: array
+          items:
+            $ref: "#/components/schemas/TestParameter"
+        createdAt:
+          type: string
+      required: [id, code, name, category, price, sampleType, parameters, createdAt]
+
+    LabTestInput:
+      type: object
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+        category:
+          type: string
+        price:
+          type: number
+        sampleType:
+          type: string
+        parameters:
+          type: array
+          items:
+            $ref: "#/components/schemas/TestParameter"
+      required: [code, name, category, price, sampleType, parameters]
+
+    CreateVisitBody:
+      type: object
+      properties:
+        patientId:
+          type: string
+        testIds:
+          type: array
+          items:
+            type: string
+        discount:
+          type: number
+        amountPaid:
+          type: number
+        notes:
+          type: string
+      required: [patientId, testIds]
+
+    VisitSummary:
+      type: object
+      properties:
+        id:
+          type: string
+        visitCode:
+          type: string
+        patientId:
+          type: string
+        patientName:
+          type: string
+        patientCode:
+          type: string
+        testCount:
+          type: integer
+        totalAmount:
+          type: number
+        amountPaid:
+          type: number
+        paymentStatus:
+          type: string
+          enum: [paid, partial, unpaid]
+        reportStatus:
+          type: string
+          enum: [pending, completed, partial]
+        createdAt:
+          type: string
+      required:
+        - id
+        - visitCode
+        - patientId
+        - patientName
+        - patientCode
+        - testCount
+        - totalAmount
+        - amountPaid
+        - paymentStatus
+        - reportStatus
+        - createdAt
+
+    Visit:
+      type: object
+      properties:
+        id:
+          type: string
+        visitCode:
+          type: string
+        patient:
+          $ref: "#/components/schemas/Patient"
+        bill:
+          $ref: "#/components/schemas/Bill"
+        reports:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReportSummary"
+        notes:
+          type: string
+        createdAt:
+          type: string
+      required: [id, visitCode, patient, bill, reports, createdAt]
+
+    BillSummary:
+      type: object
+      properties:
+        id:
+          type: string
+        billCode:
+          type: string
+        visitId:
+          type: string
+        patientName:
+          type: string
+        patientCode:
+          type: string
+        subtotal:
+          type: number
+        discount:
+          type: number
+        total:
+          type: number
+        amountPaid:
+          type: number
+        balanceDue:
+          type: number
+        paymentStatus:
+          type: string
+          enum: [paid, partial, unpaid]
+        createdAt:
+          type: string
+      required:
+        - id
+        - billCode
+        - visitId
+        - patientName
+        - patientCode
+        - subtotal
+        - discount
+        - total
+        - amountPaid
+        - balanceDue
+        - paymentStatus
+        - createdAt
+
+    BillLine:
+      type: object
+      properties:
+        testId:
+          type: string
+        testCode:
+          type: string
+        testName:
+          type: string
+        price:
+          type: number
+      required: [testId, testCode, testName, price]
+
+    Bill:
+      type: object
+      properties:
+        id:
+          type: string
+        billCode:
+          type: string
+        visitId:
+          type: string
+        patient:
+          $ref: "#/components/schemas/Patient"
+        lines:
+          type: array
+          items:
+            $ref: "#/components/schemas/BillLine"
+        subtotal:
+          type: number
+        discount:
+          type: number
+        total:
+          type: number
+        amountPaid:
+          type: number
+        balanceDue:
+          type: number
+        paymentStatus:
+          type: string
+          enum: [paid, partial, unpaid]
+        createdAt:
+          type: string
+      required:
+        - id
+        - billCode
+        - visitId
+        - patient
+        - lines
+        - subtotal
+        - discount
+        - total
+        - amountPaid
+        - balanceDue
+        - paymentStatus
+        - createdAt
+
+    PaymentUpdateBody:
+      type: object
+      properties:
+        amountPaid:
+          type: number
+      required: [amountPaid]
+
+    ReportSummary:
+      type: object
+      properties:
+        id:
+          type: string
+        reportCode:
+          type: string
+        visitId:
+          type: string
+        patientId:
+          type: string
+        patientName:
+          type: string
+        patientCode:
+          type: string
+        testId:
+          type: string
+        testName:
+          type: string
+        testCode:
+          type: string
+        status:
+          type: string
+          enum: [pending, completed]
+        completedAt:
+          type: string
+        createdAt:
+          type: string
+      required:
+        - id
+        - reportCode
+        - visitId
+        - patientId
+        - patientName
+        - patientCode
+        - testId
+        - testName
+        - testCode
+        - status
+        - createdAt
+
+    ReportResultValue:
+      type: object
+      properties:
+        name:
+          type: string
+        unit:
+          type: string
+        referenceRange:
+          type: string
+        value:
+          type: string
+        flag:
+          type: string
+          enum: [normal, low, high]
+      required: [name, unit, referenceRange, value]
+
+    ReportDetail:
+      type: object
+      properties:
+        id:
+          type: string
+        reportCode:
+          type: string
+        visitId:
+          type: string
+        patient:
+          $ref: "#/components/schemas/Patient"
+        test:
+          $ref: "#/components/schemas/LabTest"
+        results:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReportResultValue"
+        notes:
+          type: string
+        status:
+          type: string
+          enum: [pending, completed]
+        completedAt:
+          type: string
+        createdAt:
+          type: string
+      required: [id, reportCode, visitId, patient, test, results, status, createdAt]
+
+    ReportUpdateBody:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReportResultValue"
+        notes:
+          type: string
+        status:
+          type: string
+          enum: [pending, completed]
+      required: [results, status]
+
+    Settings:
+      type: object
+      properties:
+        labName:
+          type: string
+        labAddress:
+          type: string
+        labPhone:
+          type: string
+        labEmail:
+          type: string
+        labLicense:
+          type: string
+        doctorName:
+          type: string
+        doctorQualification:
+          type: string
+        doctorRegistration:
+          type: string
+        doctorSignature:
+          type: string
+        reportFooter:
+          type: string
+        currencySymbol:
+          type: string
+      required:
+        - labName
+        - labAddress
+        - labPhone
+        - labEmail
+        - labLicense
+        - doctorName
+        - doctorQualification
+        - doctorRegistration
+        - doctorSignature
+        - reportFooter
+        - currencySymbol
+
+    SettingsInput:
+      type: object
+      properties:
+        labName:
+          type: string
+        labAddress:
+          type: string
+        labPhone:
+          type: string
+        labEmail:
+          type: string
+        labLicense:
+          type: string
+        doctorName:
+          type: string
+        doctorQualification:
+          type: string
+        doctorRegistration:
+          type: string
+        doctorSignature:
+          type: string
+        reportFooter:
+          type: string
+        currencySymbol:
+          type: string
+      required:
+        - labName
+        - labAddress
+        - labPhone
+        - labEmail
+        - doctorName
+        - doctorQualification
+        - currencySymbol
+
+    BackupSnapshot:
+      type: object
+      properties:
+        version:
+          type: string
+        exportedAt:
+          type: string
+        settings:
+          $ref: "#/components/schemas/Settings"
+        patients:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        tests:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        visits:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        bills:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        reports:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+      required: [version, exportedAt, patients, tests, visits, bills, reports]
+
+    ResetBody:
+      type: object
+      properties:
+        confirmation:
+          type: string
+      required: [confirmation]

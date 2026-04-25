@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Pathology Lab Management"
+version = "1.0.0"
+id = "artifacts/lab"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 22635
+
+[services.development]
+run = "pnpm --filter @workspace/lab run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/lab", "run", "build" ]
+publicDir = "artifacts/lab/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22635"
+BASE_PATH = "/"

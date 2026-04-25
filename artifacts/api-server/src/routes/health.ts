@@ -1,5 +1,7 @@
 import { Router, type IRouter } from "express";
-import { HealthCheckResponse } from "@workspace/api-zod";
+import { Operations } from "@workspace/api-zod";
+
+const { HealthCheckResponse } = Operations;
 
 const router: IRouter = Router();
 
